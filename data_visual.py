@@ -16,6 +16,25 @@ PALETTES = (
 DEFAULT_PALETTE = "cividis"
 
 
+ITEM_LABELS = {
+    "Anise, badian, coriander, cumin, caraway, fennel and juniper berries, raw":
+        "Анис и другие пряности",
+    "Chillies and peppers, dry (Capsicum spp., Pimenta spp.), raw": "Сушёный чили и перец",
+    "Chillies and peppers, green (Capsicum spp. and Pimenta spp.)": "Зелёный чили и перец",
+    "Cinnamon and cinnamon-tree flowers, raw": "Корица и её цветки",
+    "Cloves (whole stems), raw": "Гвоздика",
+    "Ginger, raw": "Имбирь",
+    "Nutmeg, mace, cardamoms, raw": "Мускат, мацис, кардамон",
+    "Pepper (Piper spp.), raw": "Перец рода Piper",
+    "Vanilla, raw": "Ваниль",
+}
+
+
+def category_label(column, value):
+    name = str(value)
+    return ITEM_LABELS.get(name, name) if column == "Item" else name
+
+
 def plot_visual(axes, frame, x, y, palette=DEFAULT_PALETTE):
     cmap = colormaps[palette]
     x_number = x in numeric_columns
@@ -35,7 +54,7 @@ def plot_visual(axes, frame, x, y, palette=DEFAULT_PALETTE):
             colors = [cmap(0.15 + 0.75*i/max(1,len(counts)-1)) for i in range(len(counts))]
             wedges, _ = axes.pie(counts, colors=colors, startangle=90)
             if len(counts) <= 12:
-                names = [f"{name} — {count}" for name, count in counts.items()]
+                names = [f"{category_label(x, name)} — {count}" for name, count in counts.items()]
                 axes.legend(wedges, names, fontsize=6.5, loc="center left", bbox_to_anchor=(0.97, 0.5))
         axes.set(title=f"Доли категорий: {label(x)}")
         return
@@ -44,7 +63,7 @@ def plot_visual(axes, frame, x, y, palette=DEFAULT_PALETTE):
         colors = [cmap(0.15 + 0.75*i/max(1,len(counts)-1)) for i in range(len(counts))]
         axes.bar(range(len(counts)), counts, color=colors)
         positions = range(0,len(counts),max(1,(len(counts)+11)//12))
-        axes.set_xticks(list(positions), [str(counts.index[i])[:26] for i in positions],
+        axes.set_xticks(list(positions), [category_label(x, counts.index[i])[:26] for i in positions],
                        rotation=28, ha="right", fontsize=7)
         axes.set(title="Число записей по категориям", xlabel=label(x), ylabel="Число записей")
         return
@@ -56,7 +75,7 @@ def plot_visual(axes, frame, x, y, palette=DEFAULT_PALETTE):
         for i, box in enumerate(parts["boxes"]):
             box.set_facecolor(cmap(0.2 + 0.65*i/max(1,len(groups)-1)))
         positions = range(0,len(groups),max(1,(len(groups)+11)//12))
-        axes.set_yticks([i+1 for i in positions], [str(groups[i][0])[:27] for i in positions], fontsize=7)
+        axes.set_yticks([i+1 for i in positions], [category_label(y, groups[i][0])[:27] for i in positions], fontsize=7)
         axes.set_ylim(0.5, len(groups)+0.5)
     axes.set(title="Распределение по категориям", xlabel=label(x), ylabel=label(y))
 
